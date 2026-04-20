@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Complaints - Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h4 class="fw-bold text-dark"><i class="bi bi-list-ul me-2 text-primary"></i>All Complaints</h4>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body">
+            <form th:action="@{/admin/complaints}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold">Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="search" class="form-control" placeholder="Search complaints..."
+                               th:value="${search}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Status Filter</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                th:selected="${filterStatus == s.name()}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-filter me-1"></i>Filter
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <a th:href="@{/admin/complaints}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#ID</th>
+                            <th>Title</th>
+                            <th>Submitted By</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="complaint : ${complaints}">
+                            <td class="text-muted small fw-semibold" th:text="'#' + complaint.id"></td>
+                            <td class="fw-semibold" th:text="${#strings.abbreviate(complaint.title, 35)}"></td>
+                            <td>
+                                <span class="text-dark" th:text="${complaint.user.fullName}"></span><br>
+                                <small class="text-muted" th:text="${complaint.user.username}"></small>
+                            </td>
+                            <td><span class="badge bg-light text-dark border" th:text="${complaint.category}"></span></td>
+                            <td>
+                                <span th:class="${'badge ' + (complaint.priority.name() == 'URGENT' ? 'bg-danger' : complaint.priority.name() == 'HIGH' ? 'bg-warning text-dark' : complaint.priority.name() == 'MEDIUM' ? 'bg-info text-dark' : 'bg-secondary')}"
+                                      th:text="${complaint.priority}"></span>
+                            </td>
+                            <td>
+                                <span th:class="${'badge ' + (complaint.status.name() == 'PENDING' ? 'bg-warning text-dark' : complaint.status.name() == 'IN_PROGRESS' ? 'bg-info text-dark' : complaint.status.name() == 'RESOLVED' ? 'bg-success' : 'bg-danger')}"
+                                      th:text="${complaint.status}"></span>
+                            </td>
+                            <td class="text-muted small" th:text="${#temporals.format(complaint.createdAt, 'dd MMM yyyy')}"></td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a th:href="@{/admin/complaints/{id}(id=${complaint.id})}"
+                                       class="btn btn-sm btn-outline-primary" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <form th:action="@{/admin/complaints/{id}/delete(id=${complaint.id})}"
+                                          method="post" onsubmit="return confirm('Delete this complaint?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(complaints)}">
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>No complaints found
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-white border-0 py-3">
+            <small class="text-muted">Total: <strong th:text="${complaints.size()}">0</strong> complaints</small>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
